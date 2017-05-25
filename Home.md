@@ -1,1 +1,1 @@
-Welcome to the infoarchive-sip-sdk wiki!
+https://github.com/Enterprise-Content-Management/infoarchive-sip-sdk-lab[Building SIPs]
