@@ -1,0 +1,22 @@
+In order to work with encryption, you should add some extra parameters to the configuration:
+
+* Create a crypto object:
+....
+ia.crypto.object.name = MyCryptoObject
+ia.crypto.object.security.provider = Bouncy Castle
+ia.crypto.object.key.size = 256
+ia.crypto.object.in.use = true
+ia.crypto.object.encryption.mode = CBC
+ia.crypto.object.padding.scheme = PKCS7PADDING
+ia.crypto.object.encryption.algorithm = AES
+....
+* Create a crypto for PDI:
+....
+ia.pdi.crypto.name = MyPdiCrypto
+....
+* Create crypto for holding:
+....
+ia.holding.crypto.name = MyHoldingCrypto
+ia.holding.crypto.encoding = base64
+ia.holding.crypto.enabled = true
+....
