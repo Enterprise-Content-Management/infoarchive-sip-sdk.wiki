@@ -1,4 +1,4 @@
-# Breaking changes in 6.0.0
+# 6.0.0
 
 - Renamed packages from com.emc to com.opentext
 - Removed `@deprecated` methods in `HttpClient` and `RestClient`
