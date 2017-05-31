@@ -6,4 +6,4 @@
 - Removed `ClientConfigurationFinder`; properties must now be explicitly provided
 - Removed `InfoArchiveConfigurers` and changed `ArchiveClients` to generalize the way the server is configured
 - Renamed `SearchDataBuilder.equal` to `isEqual` and `notEqual` to `isNotEqual`
-- Renamed some DTO collection classes to make them proper plural names
+- Renamed some DTO classes to make them proper plural names and align with InfoArchive terminology
