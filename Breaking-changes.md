@@ -1,9 +1,9 @@
 # 6.0.0
 
+- Removed `@deprecated` methods
 - Renamed packages from `com.emc` to `com.opentext`
-- Removed `@deprecated` methods in `HttpClient` and `RestClient`
-- Removed misspelled property `ia.applicaton.name`; use `ia.application.name` instead
-- Removed `ClientConfigurationFinder`; properties must now be explicitly provided
+- Reorganized packages to better express offered functionality
+- Renamed some classes/methods to make their intent clearer or to align with a naming scheme
 - Removed `InfoArchiveConfigurers` and changed `ArchiveClients` to generalize the way the server is configured
-- Renamed some classes/methods to make their intent clearer or align with a naming scheme
-- Merged some packages with very few classes
+- Removed `ClientConfigurationFinder`; properties must now be explicitly provided
+- Removed misspelled property `ia.applicaton.name`; use `ia.application.name` instead
