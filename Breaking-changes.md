@@ -2,8 +2,8 @@
 
 - Renamed packages from `com.emc` to `com.opentext`
 - Removed `@deprecated` methods in `HttpClient` and `RestClient`
-- Removed deprecated property `ia.applicaton.name`; use `ia.application.name` instead
+- Removed misspelled property `ia.applicaton.name`; use `ia.application.name` instead
 - Removed `ClientConfigurationFinder`; properties must now be explicitly provided
 - Removed `InfoArchiveConfigurers` and changed `ArchiveClients` to generalize the way the server is configured
-- Renamed `SearchDataBuilder.equal` to `isEqual` and `notEqual` to `isNotEqual`
-- Renamed some DTO classes to make them proper plural names and align with InfoArchive terminology
+- Renamed some classes/methods to make their intent clearer or align with a naming scheme
+- Merged some packages with very few classes
