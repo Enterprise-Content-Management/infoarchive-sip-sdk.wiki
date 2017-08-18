@@ -1,3 +1,9 @@
+# 7.0.0
+
+- Reduced visibility of `YamlMap.getRawData` from `public` to package
+- Reduced visibility of `Value.getRawData` from `public` to package
+
+
 # 6.0.0
 
 - Removed `@deprecated` methods
