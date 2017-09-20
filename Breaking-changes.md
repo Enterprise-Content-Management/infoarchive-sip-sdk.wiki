@@ -1,3 +1,8 @@
+# 8.0.0
+
+- `YamlMap.sort(boolean)` performs a non-recursive sort when given `false`. This is the exact opposite of the previous behavior of sorting everything but the top level. This new approach allows complete control over sorting (using a visitor), where some objects can be sorted and others left alone, or different objects can be sorted with different comparators.
+
+
 # 7.0.0
 
 - Reduced visibility of `YamlMap.getRawData` from `public` to package
