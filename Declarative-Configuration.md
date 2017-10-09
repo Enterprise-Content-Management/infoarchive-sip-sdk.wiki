@@ -84,7 +84,7 @@ Some objects must already exist in InfoArchive before processing the configurati
 
     fileSystemRoot:
       name: defaultFileSystemRoot
-      configure: use existing   # Only used for referencing, must already exist in IA
+      configure: use existing   # Only used for referencing, must already exist
 
 For more information on the `configure` pseudo-property, see the section _Preventing Overwrites_ below.
 
