@@ -2,7 +2,7 @@
 
 InfoArchive 16EP3 comes with a new approach for setting up the system: _declarative configuration_. A single [YAML](http://www.yaml.org/spec/1.2/spec.html) file lists configuration objects and the values of their properties.
 
-The SDK offers support for declarative configuration via `YamlBasedApplicationConfigurer`. This implementation of `ApplicationConfigurer` can be passed into `ArchiveClients.configuringApplicationUsing()` to set up a connection to an InfoArchive server and automatically configure it. You may use a `YamlBasedApplicationConfigurer` anywhere you previously used a `PropertiesBasedApplicationConfigurer`.
+The SDK offers support for declarative configuration via `YamlBasedApplicationConfigurer`. This implementation of `ApplicationConfigurer` can be passed into `ArchiveClients.configuringApplicationUsing()` to set up a connection to an InfoArchive server and automatically configure it. You may use a `YamlBasedApplicationConfigurer` anywhere you previously used a `PropertiesBasedApplicationConfigurer`. See [sample 3](https://github.com/Enterprise-Content-Management/infoarchive-sip-sdk/blob/master/samples/sample-3-ingest/src/main/java/com/opentext/ia/sdk/sample/ingest/YamlSipIngester.java) for an example of how to use `YamlBasedApplicationConfigurer`.
 
 When `YamlBasedApplicationConfigurer` configures an InfoArchive server it will detect whether that server supports declarative configuration. If so, it lets the server import the YAML and configure itself. If not, it falls back to the client-side configuration approach that was used in previous versions of the SDK. This approach is slower and also more limited: it can handle only a single application and holding per YAML file.
 
