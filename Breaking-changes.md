@@ -1,3 +1,8 @@
+# 9.0.0
+
+- `YamlMap` no longer implements `Cloneable`, but provides a _copy factory_ instead: `YamlMap.from(YamlMap source)`
+
+
 # 8.0.0
 
 - `YamlMap.sort(boolean)` performs a non-recursive sort when given `false`. This is the exact opposite of the previous behavior of sorting everything but the top level. This new approach allows complete control over sorting (using a visitor), where some objects can be sorted and others left alone, or different objects can be sorted with different comparators.
