@@ -1,3 +1,8 @@
+# 10.0.0
+
+- Removed `ConfigurationBuilder.withJobDefinition()`
+
+
 # 9.0.0
 
 - `YamlMap` no longer implements `Cloneable`, but provides a _copy factory_ instead: `YamlMap.from(YamlMap source)`
