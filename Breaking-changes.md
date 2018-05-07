@@ -1,3 +1,13 @@
+# 11.0.0
+
+- Removed `com.opentext.ia.sdk.client.api.ArchiveClient.query()`
+- Removed `com.opentext.ia.yaml.configuration.ObjectConfiguration.canConfigureObject()`
+- Removed default values for receiver node SIP formats (IA server 16EP5 and later have this built in)
+- `com.opentext.ia.sdk.sip.ContentAssemblerDefault.getMetrics()` now returns a read-only object
+- `com.opentext.ia.sdk.sip.ContentAssemblerDefault.getZip()` is now `protected` instead of `public`
+- `PropertiesBasedApplicationConfigurer` is now deprecated and will be removed in a future version
+
+
 # 10.0.0
 
 - Removed `ConfigurationBuilder.withJobDefinition()`
