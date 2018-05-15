@@ -273,3 +273,4 @@ There are use cases where you don't want to blindly overwrite values (e.g. for p
 | `create or update` | When the object doesn't exist, create it. Otherwise, update it to the given properties. _This is the default and can be omitted._ |
 | `create` | When the object doesn't exist, create it. Otherwise, do nothing. |
 | `use existing` | When the object doesn't exist, raise an error. Otherwise, use it. In this case, only the name property is used to look up the object, all other properties are ignored. |
+| `ignore` | Completely ignore this configuration. Combined this with a property to conditionally configure an object. |
