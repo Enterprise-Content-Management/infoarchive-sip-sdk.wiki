@@ -1,6 +1,7 @@
-:toc: macro
-:toc-title:
-:toclevels: 99
+= Declarative Configuration Format for InfoArchive
+:toc: left
+:toclevels: 4
+
 
 == Introduction
 
@@ -13,10 +14,13 @@ When `YamlBasedApplicationConfigurer` configures an InfoArchive server it will d
 
 == Syntax
 
-An InfoArchive configuration file must be valid http://www.yaml.org/spec/1.2/spec.html[YAML]. This section describes how that YAML structure is mapped to configuration objects.
+An InfoArchive configuration file must be valid http://www.yaml.org/spec/1.2/spec.html[YAML]. The convention is to name the file `configuration.yml`.
+
+The following sections describe how the YAML structure is mapped to InfoArchive's configuration objects.
 
 
 === Version
+
 Identify the version of the configuration format so that we can properly handle its evolution:
 
     version: 1.0.0
@@ -288,3 +292,42 @@ There are use cases where you don't want to blindly overwrite values (e.g. for p
 
 | `ignore`
 | Completely ignore this configuration. Combine this with property substitution to conditionally configure an object.
+|=======
+
+
+=== Includes
+
+Use include files to logically organize declarative configurations or to re-use parts between different configurations:
+```
+includes:
+- ..\storage.yml
+- data-model.yml
+```
+
+
+=== Property Substitution
+
+Use property substitution to remove duplication. Create a separate `configuration.properties` file that contains the names and values of properties, e.g.
+```
+app=MyApp
+```
+Then use the names in your YAML, e.g.
+```
+application:
+  name: ${app}-application
+  # ...
+
+space:
+  name: ${app}-space
+  # ...
+
+```
+
+Use defaults in your YAML when a property may be undefined:
+```
+application:
+  name: ${app}-application
+  type: ${appType:active archiving}
+```
+
+Use multiple `.properties` files if you're declarative configuration is spread out over multiple directories using include files. When the SDK creates a ZIP file containing all files that comprise the declarative configuration, it will automatically rename files to avoid name conflicts. It will also search up the directory tree until it reaches the maximum number of `.properties` files (10) or until it finds a file called `default.properties`.
