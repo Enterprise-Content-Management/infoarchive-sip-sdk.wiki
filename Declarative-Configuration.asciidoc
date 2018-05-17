@@ -11,12 +11,14 @@ The SDK offers support for declarative configuration via `YamlBasedApplicationCo
 
 When `YamlBasedApplicationConfigurer` configures an InfoArchive server it will detect whether that server supports declarative configuration. If so, it lets the server import the YAML and configure itself. If not, it falls back to the client-side configuration approach that was used in previous versions of the SDK. This approach is slower and also more limited: it can handle only a single application and holding per YAML file.
 
+WARNING: Client-side configuration is now deprecated and will be removed in a future version. Server-side configuration requires at least InfoArchive version 16EP3.
 
-== Syntax
+
+== Basic Features
 
 An InfoArchive configuration file must be valid http://www.yaml.org/spec/1.2/spec.html[YAML]. The convention is to name the file `configuration.yml`.
 
-The following sections describe how the YAML structure is mapped to InfoArchive's configuration objects.
+The following sections describe how InfoArchive's configuration objects are mapped to YAML.
 
 
 === Version
@@ -238,40 +240,6 @@ Or when there are multiple objects and exactly one is marked as the default:
 Many objects have properties that take on the same value in a large percentage of cases. Omit these properties from the configuration if you want them to take on their default values. See the InfoArchive documentation for a list of properties and their default values.
 
 
-=== Namespaces and queries
-
-Queries form an important part of the configuration, but not everybody working with InfoArchive is well-versed in XQuery. To reduce the steepness of the learning curve and also to reduce duplication, we separate queries into two parts:
-1. In the first part, we refer to namespaces by their prefix. Each referenced namespace will be translated into a declare namespace line.
-1. The second part is the rest of the XQuery. In some cases, this is simply an XPath, which is easier to understand for XQuery novices than the whole thing.
-
-The two parts are combined into a proper XQuery behind the scenes. Specify the parts using the namespace and text properties:
-    namespaces:
-    - prefix: sip
-      uri: urn:x-emc:ia:schema:sip:1.0
-
-    xdbLibraryPolicy:
-      name: PhoneCalls-xdb-library-policy
-      aipQuota: 10
-      aiuQuota: 100
-      closeMode: close hint date
-      closeHintDateQuery:
-        namespace: sip
-        text: /sip:sip/sip:dss/sip:production_date/text()
-      pKeyQuery:
-        namespace: sip
-        text: year-from-dateTime(xs:dateTime(/sip:sip/sip:dss/sip:production_date/text()))
-      closePeriod: 2
-
-Namespaces are referenced by prefix rather than by name. A query can specify one using the singular namespace or multiple using the plural namespaces and a sequence.
-
-
-=== Configuration model simplifications
-
-Some objects are a bit hard to configure in their present form. Declarative configuration offers some simplifications that make those objects easier to specify where manually editing them: `pdi`, `resultConfigurationHelper`, and `ingest`.
-
-Since most of these objects would be copied from the sample applications shipped with InfoArchive and their content would live in external files, we won't go into any details here. See the InfoArchive documentation for how these objects can be represented in YAML.
-
-
 === Preventing overwrites
 
 There are use cases where you don't want to blindly overwrite values (e.g. for passwords), or don't have the permission to update objects. For such use cases, you can add a special property configure to the object that indicates if and how the object should be configured:
@@ -293,6 +261,12 @@ There are use cases where you don't want to blindly overwrite values (e.g. for p
 | `ignore`
 | Completely ignore this configuration. Combine this with property substitution to conditionally configure an object.
 |=======
+
+
+
+== Maintainability features
+
+The following sections describe features that make working with large declarative configurations easier.
 
 
 === Includes
@@ -331,3 +305,43 @@ application:
 ```
 
 Use multiple `.properties` files if you're declarative configuration is spread out over multiple directories using include files. When the SDK creates a ZIP file containing all files that comprise the declarative configuration, it will automatically rename files to avoid name conflicts. It will also search up the directory tree until it reaches the maximum number of `.properties` files (10) or until it finds a file called `default.properties`.
+
+
+== Usability features
+
+So far the YAML structure has closely followed that of InfoArchive's configuration objects, with some simplifications here and there. Those objects were designed to allow for a lot of flexibility, sometimes making them a bit more complex than might be desirable.
+
+The following sections describe a couple of simplifications to reduce this cognitive load.
+
+=== Namespaces and queries
+
+Queries form an important part of the configuration, but not everybody working with InfoArchive is well-versed in XQuery. To reduce the steepness of the learning curve and also to reduce duplication, we separate queries into two parts:
+1. In the first part, we refer to namespaces by their prefix. Each referenced namespace will be translated into a declare namespace line.
+1. The second part is the rest of the XQuery. In some cases, this is simply an XPath, which is easier to understand for XQuery novices than the whole thing.
+
+The two parts are combined into a proper XQuery behind the scenes. Specify the parts using the namespace and text properties:
+    namespaces:
+    - prefix: sip
+      uri: urn:x-emc:ia:schema:sip:1.0
+
+    xdbLibraryPolicy:
+      name: PhoneCalls-xdb-library-policy
+      aipQuota: 10
+      aiuQuota: 100
+      closeMode: close hint date
+      closeHintDateQuery:
+        namespace: sip
+        text: /sip:sip/sip:dss/sip:production_date/text()
+      pKeyQuery:
+        namespace: sip
+        text: year-from-dateTime(xs:dateTime(/sip:sip/sip:dss/sip:production_date/text()))
+      closePeriod: 2
+
+Namespaces are referenced by prefix rather than by name. A query can specify one using the singular namespace or multiple using the plural namespaces and a sequence.
+
+
+=== Configuration model simplifications
+
+Some objects are a bit hard to configure in their present form. Declarative configuration offers some simplifications that make those objects easier to specify where manually editing them: `pdi`, `resultConfigurationHelper`, and `ingest`.
+
+Since most of these objects would be copied from the sample applications shipped with InfoArchive and their content would live in external files, we won't go into any details here. See the InfoArchive documentation for how these objects can be represented in YAML.
