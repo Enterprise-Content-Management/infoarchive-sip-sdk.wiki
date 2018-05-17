@@ -1,15 +1,19 @@
+:toc: macro
+:toc-title:
+:toclevels: 99
+
 # Introduction
 
-InfoArchive 16EP3 comes with a new approach for setting up the system: _declarative configuration_. A single [YAML](http://www.yaml.org/spec/1.2/spec.html) file lists configuration objects and the values of their properties.
+InfoArchive 16EP3 comes with a new approach for setting up the system: _declarative configuration_. A single YAML file lists configuration objects and the values of their properties.
 
-The SDK offers support for declarative configuration via `YamlBasedApplicationConfigurer`. This implementation of `ApplicationConfigurer` can be passed into `ArchiveClients.configuringApplicationUsing()` to set up a connection to an InfoArchive server and automatically configure it. You may use a `YamlBasedApplicationConfigurer` anywhere you previously used a `PropertiesBasedApplicationConfigurer`. See [sample 3](https://github.com/Enterprise-Content-Management/infoarchive-sip-sdk/blob/master/samples/sample-3-ingest/src/main/java/com/opentext/ia/sdk/sample/ingest/YamlSipIngester.java) for an example of how to use `YamlBasedApplicationConfigurer`.
+The SDK offers support for declarative configuration via `YamlBasedApplicationConfigurer`. This implementation of `ApplicationConfigurer` can be passed into `ArchiveClients.configuringApplicationUsing()` to set up a connection to an InfoArchive server and automatically configure it. You may use a `YamlBasedApplicationConfigurer` anywhere you previously used a `PropertiesBasedApplicationConfigurer`. See https://github.com/Enterprise-Content-Management/infoarchive-sip-sdk/blob/master/samples/sample-3-ingest/src/main/java/com/opentext/ia/sdk/sample/ingest/YamlSipIngester.java[sample 3] for an example of how to use `YamlBasedApplicationConfigurer`.
 
 When `YamlBasedApplicationConfigurer` configures an InfoArchive server it will detect whether that server supports declarative configuration. If so, it lets the server import the YAML and configure itself. If not, it falls back to the client-side configuration approach that was used in previous versions of the SDK. This approach is slower and also more limited: it can handle only a single application and holding per YAML file.
 
 
 # Syntax
 
-An InfoArchive configuration file must be valid [YAML](http://www.yaml.org/spec/1.2/spec.html). This section describes how that YAML structure is mapped to configuration objects.
+An InfoArchive configuration file must be valid http://www.yaml.org/spec/1.2/spec.html[YAML]. This section describes how that YAML structure is mapped to configuration objects.
 
 
 ## Version
@@ -17,7 +21,7 @@ Identify the version of the configuration format so that we can properly handle 
 
     version: 1.0.0
 
-The value is a [semantic version](https://iigwiki.corp.emc.com:8443/http:). If it is omitted, `1.0.0` is assumed.
+The value is a https://semver.org/[semantic version]. If it is omitted, `1.0.0` is assumed.
 
 
 ## Single top-level object
@@ -124,7 +128,7 @@ The singular form and both plural forms are supported on all levels, not just at
 
 ## External content
 
-Some objects have content: the value of some of their properties are coherent files in and of themselves, like XQueries or XML Schemas. Include them in the configuration using a `content` property and a [literal block](https://learnxinyminutes.com/docs/yaml/):
+Some objects have content: the value of some of their properties are coherent files in and of themselves, like XQueries or XML Schemas. Include them in the configuration using a `content` property and a https://learnxinyminutes.com/docs/yaml/[literal block]:
 
     appExportPipelines:
       PhoneCalls-search-results-xsl-with-content-gzip-pipeline:
@@ -268,9 +272,19 @@ Since most of these objects would be copied from the sample applications shipped
 
 There are use cases where you don't want to blindly overwrite values (e.g. for passwords), or don't have the permission to update objects. For such use cases, you can add a special property configure to the object that indicates if and how the object should be configured:
 
-| Value of `configure` | Meaning |
-| -------------------- | ------- |
-| `create or update` | When the object doesn't exist, create it. Otherwise, update it to the given properties. _This is the default and can be omitted._ |
-| `create` | When the object doesn't exist, create it. Otherwise, do nothing. |
-| `use existing` | When the object doesn't exist, raise an error. Otherwise, use it. In this case, only the name property is used to look up the object, all other properties are ignored. |
-| `ignore` | Completely ignore this configuration. Combine this with a property to conditionally configure an object. |
+[cols=2,options="header"]
+|=======
+| Value of `configure`
+| Meaning
+
+| `create or update` 
+| When the object doesn't exist, create it. Otherwise, update it to the given properties. _This is the default and can be omitted._
+
+| `create`
+| When the object doesn't exist, create it. Otherwise, do nothing.
+
+| `use existing`
+| When the object doesn't exist, raise an error. Otherwise, use it. In this case, only the name property is used to look up the object, all other properties are ignored.
+
+| `ignore`
+| Completely ignore this configuration. Combine this with property substitution to conditionally configure an object.
