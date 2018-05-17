@@ -2,7 +2,7 @@
 :toc-title:
 :toclevels: 99
 
-# Introduction
+== Introduction
 
 InfoArchive 16EP3 comes with a new approach for setting up the system: _declarative configuration_. A single YAML file lists configuration objects and the values of their properties.
 
@@ -11,12 +11,12 @@ The SDK offers support for declarative configuration via `YamlBasedApplicationCo
 When `YamlBasedApplicationConfigurer` configures an InfoArchive server it will detect whether that server supports declarative configuration. If so, it lets the server import the YAML and configure itself. If not, it falls back to the client-side configuration approach that was used in previous versions of the SDK. This approach is slower and also more limited: it can handle only a single application and holding per YAML file.
 
 
-# Syntax
+== Syntax
 
 An InfoArchive configuration file must be valid http://www.yaml.org/spec/1.2/spec.html[YAML]. This section describes how that YAML structure is mapped to configuration objects.
 
 
-## Version
+=== Version
 Identify the version of the configuration format so that we can properly handle its evolution:
 
     version: 1.0.0
@@ -24,7 +24,7 @@ Identify the version of the configuration format so that we can properly handle 
 The value is a https://semver.org/[semantic version]. If it is omitted, `1.0.0` is assumed.
 
 
-## Single top-level object
+=== Single top-level object
 
 At the top level of the YAML file, define objects that correspond to configurable resource types. If only a single object is to be configured, use the singular name of the resource:
 
@@ -34,7 +34,7 @@ At the top level of the YAML file, define objects that correspond to configurabl
 Most top-level objects have a name that identifies them.
 
 
-## Properties
+=== Properties
 
 At lower levels, set values for the object's properties using name/value pairs:
 
@@ -47,7 +47,7 @@ At lower levels, set values for the object's properties using name/value pairs:
       metadataCacheSize: 0
 
 
-## Enum values
+=== Enum values
 
 Some properties can only take on a value from a predefined set. These values are constants and thus written in all uppercase letters. In the configuration file, optionally specify these values using all lowercase letters and replacing underscores with spaces:
 
@@ -60,14 +60,14 @@ Some properties can only take on a value from a predefined set. These values are
       metadataCacheSize: 0
 
 
-## Secrets
+=== Secrets
 
 Some properties take on values that are secrets, like passwords or encryption keys. It's important to protect this sensitive information. For instance, use TLS when sending a configuration file to the server. You may want to store them encrypted locally, and only decrypt them for sending.
 
 The server will not export secrets.
 
 
-## References to objects
+=== References to objects
 
 Refer to another object by its name:
     space:
@@ -82,7 +82,7 @@ present in the file. For instance, when configuring a space that points to an ap
 a section in the YAML file that describes the application. This doesn't mean that that description must be complete, see the section _Preventing overwrites_ below.
 
 
-## Pre-existing objects
+=== Pre-existing objects
 
 Some objects must already exist in InfoArchive before processing the configuration file and should not be changed. Include them in the configuration so that they can be referenced, but indicate that they're not to be touched:
 
@@ -93,7 +93,7 @@ Some objects must already exist in InfoArchive before processing the configurati
 For more information on the `configure` pseudo-property, see the section _Preventing Overwrites_ below.
 
 
-## Multiple top-level objects
+=== Multiple top-level objects
 
 To describe multiple objects of the same resource type, use the plural form with a sequence:
 
@@ -126,7 +126,7 @@ Or use the name of the object as a YAML key:
 The singular form and both plural forms are supported on all levels, not just at the top.
 
 
-## External content
+=== External content
 
 Some objects have content: the value of some of their properties are coherent files in and of themselves, like XQueries or XML Schemas. Include them in the configuration using a `content` property and a https://learnxinyminutes.com/docs/yaml/[literal block]:
 
@@ -185,12 +185,12 @@ To mitigate these issues, place the content in an external resource:
 The resource must be resolvable from the configuration's location: in the same ZIP file or part of the same multipart HTTP request when submitted to an InfoArchive Server, or in the same directory when processed by a client like the SDK.
 
 
-## Defaults
+=== Defaults
 
 Some properties can be omitted from the configuration, in which case they take on default values. This reduces the amount of boilerplate code and duplication in the configuration. 
 
 
-### Default references
+==== Default references
 
 Omit references when there is only a single object defined of the appropriate type:
 
@@ -229,12 +229,12 @@ Or when there are multiple objects and exactly one is marked as the default:
       # logStore: file_store
 
 
-### Default properties
+==== Default properties
 
 Many objects have properties that take on the same value in a large percentage of cases. Omit these properties from the configuration if you want them to take on their default values. See the InfoArchive documentation for a list of properties and their default values.
 
 
-## Namespaces and queries
+=== Namespaces and queries
 
 Queries form an important part of the configuration, but not everybody working with InfoArchive is well-versed in XQuery. To reduce the steepness of the learning curve and also to reduce duplication, we separate queries into two parts:
 1. In the first part, we refer to namespaces by their prefix. Each referenced namespace will be translated into a declare namespace line.
@@ -261,14 +261,14 @@ The two parts are combined into a proper XQuery behind the scenes. Specify the p
 Namespaces are referenced by prefix rather than by name. A query can specify one using the singular namespace or multiple using the plural namespaces and a sequence.
 
 
-## Configuration model simplifications
+=== Configuration model simplifications
 
 Some objects are a bit hard to configure in their present form. Declarative configuration offers some simplifications that make those objects easier to specify where manually editing them: `pdi`, `resultConfigurationHelper`, and `ingest`.
 
 Since most of these objects would be copied from the sample applications shipped with InfoArchive and their content would live in external files, we won't go into any details here. See the InfoArchive documentation for how these objects can be represented in YAML.
 
 
-## Preventing overwrites
+=== Preventing overwrites
 
 There are use cases where you don't want to blindly overwrite values (e.g. for passwords), or don't have the permission to update objects. For such use cases, you can add a special property configure to the object that indicates if and how the object should be configured:
 
