@@ -83,85 +83,13 @@ Some properties take on values that are secrets, like passwords or encryption ke
 The server will not export secrets.
 
 
-=== References to objects
-
-Refer to another object by its name:
-
-[source,yaml]
-----
-space:
-  name: PhoneCalls-space
-
-spaceRootLibrary:
-  name: PhoneCalls-space-root-library
-  space: PhoneCalls-space 
-----
-
-A YAML file must be complete in the sense that all objects that are being referenced must also be
-present in the file. For instance, when configuring a space that points to an application, there MUST be
-a section in the YAML file that describes the application. This doesn't mean that that description must be complete; see the section <<configure>>.
-
-
-=== Pre-existing objects
-
-Some objects must already exist in InfoArchive before processing the configuration file and should not be changed. Include them in the configuration so that they can be referenced, but indicate that they're not to be touched:
-
-[source,yaml]
-----
-fileSystemRoot:
-  name: defaultFileSystemRoot
-  configure: use existing   # Only used for referencing, must already exist
-----
-
-For more information on the `configure` pseudo-property, see the section <<configure>>.
-
-
-=== Multiple top-level objects
-
-To describe multiple objects of the same resource type, use the plural form with a sequence:
-
-[source,yaml]
-----
-auditEvents:
-- name: partial_dispose
-  type: aip
-- name: apply
-  type: retention_policy
-- name: remove
-  type: retention_policy
-- name: apply
-  type: hold
-- name: remove
-  type: hold
-----
-
-Or use the name of the object as a YAML key:
-
-[source,yaml]
-----
-stores:
-  file_store:
-    fileSystemFolder: PhoneCalls-folder
-    type: filesystem
-    status: online
-    storeType: regular
-  result_store:
-    fileSystemFolder: PhoneCalls-result-folder
-    type: filesystem
-    status: online
-    storeType: result
-----
-
-The singular form and both plural forms are supported on all levels, not just at the top.
-
-
 === External content
 
 Some objects have content: the value of some of their properties are coherent files in and of themselves, like XQueries or XML Schemas. Include them in the configuration using a `content` property and a https://learnxinyminutes.com/docs/yaml/[literal block]:
 
 [source,yaml]
 ----
-appExportPipelines:
+exportPipelines:
   PhoneCalls-search-results-xsl-with-content-gzip-pipeline:
     description: gzip envelope for xsl csv export
     outputFormat: csv
@@ -209,7 +137,7 @@ To mitigate these issues, place the content in an external resource:
 
 [source,yaml]
 ----
-appExportPipelines:
+exportPipelines:
   PhoneCalls-search-results-xsl-with-content-gzip-pipeline:
     description: gzip envelope for xsl csv export
     outputFormat: csv
@@ -219,6 +147,109 @@ appExportPipelines:
 ----
 
 The resource must be resolvable from the configuration's location: in the same ZIP file or part of the same multipart HTTP request when submitted to an InfoArchive Server, or in the same directory when processed by a client like the SDK or the Info Archive Shell.
+
+
+[#configure]
+=== Preventing overwrites
+
+There are use cases where you don't want to blindly overwrite values (e.g. for passwords), or don't have the permission to update objects. For such use cases, you can add a pseudo-property `configure` to the object that indicates if and how the object should be configured:
+
+[cols=2,options="header"]
+|=======
+| Value of `configure`
+| Meaning
+
+| `create or update` 
+| When the object doesn't exist, create it. Otherwise, update it to the given properties. +
+_This is the default and can be omitted._
+
+| `create`
+| When the object doesn't exist, create it. Otherwise, keep the properties of the existing object rather than those in the YAML.
+
+| `use existing`
+| When the object doesn't exist, raise an error. Otherwise, use it. In this case, only the name property is used to look up the object, all other properties are ignored.
+
+| `ignore`
+| Completely ignore this configuration. Combine this with <<subst>> on the value of the `configure` pseudo-property to conditionally configure an object.
+|=======
+
+
+
+=== Multiple top-level objects
+
+To describe multiple objects of the same resource type, use the plural form with a sequence:
+
+[source,yaml]
+----
+auditEvents:
+- name: partial_dispose
+  type: aip
+- name: apply
+  type: retention_policy
+- name: remove
+  type: retention_policy
+- name: apply
+  type: hold
+- name: remove
+  type: hold
+----
+
+Or use the name of the object as a YAML key:
+
+[source,yaml]
+----
+stores:
+  file_store:
+    fileSystemFolder: PhoneCalls-folder
+    type: filesystem
+    status: online
+    storeType: regular
+  result_store:
+    fileSystemFolder: PhoneCalls-result-folder
+    type: filesystem
+    status: online
+    storeType: result
+----
+
+The singular form and both plural forms are supported on all levels, not just at the top.
+
+
+=== References to objects
+
+Refer to another object by its name:
+
+[source,yaml]
+----
+space:
+  name: PhoneCalls-space
+
+spaceRootLibrary:
+  name: PhoneCalls-space-root-library
+  space: PhoneCalls-space 
+----
+
+A YAML file must be complete in the sense that all objects that are being referenced must also be
+present in the file. For instance, when configuring a space that points to an application, there MUST be
+a section in the YAML file that describes the application. This doesn't mean that that description must be complete; see the section <<configure>>.
+
+In rare cases, the name of an object may not identify it completely. In such cases, prefix the name of the object with the name of its parent, separated by a `/`:
+
+[source,yaml]
+----
+applications:
+- name: app1
+- name: app2
+
+spaces:
+- name: default-space
+  application: app1
+- name: default-space
+  application: app2  
+
+spaceRootLibrary:
+  name: app2-default-space-library
+  space: app2/default-space
+----
 
 
 === Defaults
@@ -274,32 +305,6 @@ holding:
 ==== Default properties
 
 Many objects have properties that take on the same value in a large percentage of cases. Omit these properties from the configuration if you want them to take on their default values. See the InfoArchive documentation for a list of properties and their default values.
-
-
-[#configure]
-=== Preventing overwrites
-
-There are use cases where you don't want to blindly overwrite values (e.g. for passwords), or don't have the permission to update objects. For such use cases, you can add a pseudo-property `configure` to the object that indicates if and how the object should be configured:
-
-[cols=2,options="header"]
-|=======
-| Value of `configure`
-| Meaning
-
-| `create or update` 
-| When the object doesn't exist, create it. Otherwise, update it to the given properties. +
-_This is the default and can be omitted._
-
-| `create`
-| When the object doesn't exist, create it. Otherwise, keep the properties of the existing object rather than those in the YAML.
-
-| `use existing`
-| When the object doesn't exist, raise an error. Otherwise, use it. In this case, only the name property is used to look up the object, all other properties are ignored.
-
-| `ignore`
-| Completely ignore this configuration. Combine this with <<subst>> on the value of the `configure` pseudo-property to conditionally configure an object.
-|=======
-
 
 
 == Maintainability features
@@ -398,23 +403,23 @@ application:
   type: ${appType:active archiving}
 ----
 
-Use multiple `.properties` files if your declarative configuration is spread out over multiple directories using include files. When the SDK creates a ZIP file containing all files that comprise the declarative configuration, it will automatically rename files to avoid name conflicts. It will also search up the directory tree until it reaches the maximum number of `.properties` files (10) or until it finds a file called `default.properties`.
+Use multiple `.properties` files if your declarative configuration is spread out over multiple directories using include files. When the SDK creates a ZIP file containing all files that comprise the declarative configuration, it will automatically rename files to avoid file name conflicts. It will also search up the directory tree until it reaches the maximum number of `.properties` files (10) or until it finds a file called `default.properties`.
 
-When using multiple `.properties` files, there may be conflicts between values defined for a property. For example, one file may set `appType=active archiving` and another `appType=app decomm`. In such cases, the definition "closest" to the configuration file wins. For example, in the following setup:
+When using multiple `.properties` files, there may be conflicts between values defined for a property. In such cases, the definition "closest" to the configuration file wins. For example, in the following setup:
 
 ```
 /path/to/configuration
 | 
-+ configuration.properties: prop=val2
++ configuration.properties: prop=val1
 |
 +--config
   |
-  + configuration.properties: prop=val3
+  + configuration.properties: prop=val2
   |
   + configuration.yml
 ```
 
-The value of `prop` when substituted in `configuration.yml` would be `val3`. If we were to move `configuration.yml` up one directory, `prop` would get the value `val2`.
+The value of `prop` when substituted in `configuration.yml` would be `val2`. If we were to move `configuration.yml` up one directory, however, `prop` would get the value `val1`.
 
 This principle also applies for included files. Consider the following example:
 
@@ -437,17 +442,18 @@ In `configuration.yml`, `prop` gets the value `val1`, while in `included.yml`, i
 
 == Usability features
 
-So far the YAML structure has closely followed that of InfoArchive's configuration objects, with some simplifications here and there. Those objects were designed to allow for a lot of flexibility, sometimes making them a bit more complex than might be desirable.
+So far the YAML structure has closely followed that of InfoArchive's configuration objects, with some simplifications where information can be omitted or spelled differently. InfoArchive's configuration objects are designed to allow for a lot of flexibility, sometimes making them a bit more complex than might be desirable.
 
-The following sections describe a couple of simplifications to reduce this cognitive load.
+The following sections describe a couple of structural simplifications to reduce the cognitive load of working with InfoArchive configurations.
 
 === Namespaces and queries
 
-Queries form an important part of the configuration, but not everybody working with InfoArchive is well-versed in XQuery. To reduce the steepness of the learning curve and also to reduce duplication, we separate queries into two parts:
-1. In the first part, we refer to namespaces by their prefix. Each referenced namespace will be translated into a declare namespace line.
-1. The second part is the rest of the XQuery. In some cases, this is simply an XPath, which is easier to understand for XQuery novices than the whole thing.
+Queries form an important part of the configuration, but not everybody working with InfoArchive is well-versed in https://www.w3.org/TR/xquery-30/[XQuery]. To reduce the steepness of the learning curve and also to reduce duplication, we separate queries into two parts:
 
-The two parts are combined into a proper XQuery behind the scenes. Specify the parts using the namespace and text properties:
+. In the first part, we refer to namespaces by their prefix. Each referenced namespace will be translated into a https://www.w3.org/TR/xquery-30/#id-namespace-declaration[namespace declaration].
+. The second part is the rest of the XQuery. In some cases, this is simply an https://www.w3.org/TR/xpath-31/[XPath], which is easier to understand for XQuery novices than the whole thing.
+
+The two parts are combined into a proper XQuery behind the scenes. Specify the parts using the `namespace` and `text` properties:
 
 [source,yaml]
 ----
@@ -469,7 +475,7 @@ xdbLibraryPolicy:
   closePeriod: 2
 ----
 
-Namespaces are referenced by prefix rather than by name. A query can specify one using the singular namespace or multiple using the plural namespaces and a sequence.
+Namespaces are referenced by prefix rather than by name. A query can specify one using the singular `namespace` or multiple using the plural `namespaces` and a sequence.
 
 
 === Configuration model simplifications
