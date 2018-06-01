@@ -329,7 +329,7 @@ You can configure whether a file should be included by adding the `configure` ps
 [source,yaml]
 ----
 includes:
-- resource: ../storage
+- resource: ../storage.yml
   configure: ignore
 ----
 This is especially useful when combined with <<subst>>.
