@@ -21,18 +21,6 @@ An InfoArchive configuration file must be valid http://www.yaml.org/spec/1.2/spe
 The following sections describe how InfoArchive's configuration objects are mapped to YAML.
 
 
-=== Version
-
-Identify the version of the configuration format so that we can properly handle its evolution:
-
-[source,yaml]
-----
-version: 1.0.0
-----
-
-The value is a https://semver.org/[semantic version]. If it is omitted, `1.0.0` is assumed.
-
-
 === Single top-level object
 
 At the top level of the YAML file, define objects that correspond to configurable resource types. If only a single object is to be configured, use the singular name of the resource:
@@ -438,6 +426,35 @@ This principle also applies for included files. Consider the following example:
 ```
 
 In `configuration.yml`, `prop` gets the value `val1`, while in `included.yml`, it gets the value `val2`.
+
+
+== Evolvability features
+
+=== Version
+
+Identify the version of the configuration format so that we can properly handle its evolution:
+
+[source,yaml]
+----
+version: 1.0.0
+----
+
+The value is a https://semver.org/[semantic version]. If it is omitted, `1.0.0` is assumed.
+
+
+=== Renaming
+
+Declarative configuration identifies objects using names. This is more portable and human-friendly than using IDs. However, it poses a challenge in scenarios where you'd want to rename an object. The solution is to use the `renamed` pseudo-property:
+
+[source,yaml]
+----
+xdbDatabase:
+  name: Audit-xdb
+  renamed:
+    from: AIP-xdb
+----
+
+When this YAML is imported, InfoArchive will look up the `xdbDatabase` object using its name `Audit-xdb`, as usual. In case no such object is found, the lookup is repeated with the old name `AIP-xdb`.
 
 
 == Usability features
