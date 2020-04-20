@@ -391,25 +391,9 @@ application:
   type: ${appType:active archiving}
 ----
 
-Use multiple `.properties` files if your declarative configuration is spread out over multiple directories using include files. When the SDK creates a ZIP file containing all files that comprise the declarative configuration, it will automatically rename files to avoid file name conflicts. It will also search up the directory tree until it reaches the maximum number of `.properties` files (10) or until it finds a file called `default.properties`.
+Use multiple `.properties` files if your declarative configuration is spread out over multiple directories using include files. When the SDK creates a ZIP file containing all files that comprise the declarative configuration, it will automatically rename files to avoid file name conflicts.
 
-When using multiple `.properties` files, there may be conflicts between values defined for a property. In such cases, the definition "closest" to the configuration file wins. For example, in the following setup:
-
-```
-/path/to/configuration
-| 
-+ configuration.properties: prop=val1
-|
-+--config
-  |
-  + configuration.properties: prop=val2
-  |
-  + configuration.yml
-```
-
-The value of `prop` when substituted in `configuration.yml` would be `val2`. If we were to move `configuration.yml` up one directory, however, `prop` would get the value `val1`.
-
-This principle also applies for included files. Consider the following example:
+This principle is applies for included files. Consider the following example:
 
 ```
 /path/to/configuration
@@ -426,6 +410,27 @@ This principle also applies for included files. Consider the following example:
 ```
 
 In `configuration.yml`, `prop` gets the value `val1`, while in `included.yml`, it gets the value `val2`.
+
+- Legacy ZipConfiguration API:
+ZipConfiguration will also search up the directory tree until it reaches the maximum number of `.properties` files (10) or until it finds a file called `default.properties` when deprecated API is used.
+
+When using multiple `.properties` files, there may be conflicts between values defined for a property. In such cases, the definition "closest" to the configuration file wins. For example, in the following setup:
+
+```
+/path/to/configuration
+| 
++ configuration.properties: prop=val1
+|
++ configuration.yaml
+|
++--config
+  |
+  + configuration.properties: prop=val2
+  |
+  + configuration.yml
+```
+
+The value of `prop` when substituted in `configuration.yml` would be `val2`. If we were to move `configuration.yml` up one directory, however, `prop` would get the value `val1`.
 
 
 == Evolvability features
