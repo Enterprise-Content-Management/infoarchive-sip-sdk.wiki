@@ -411,7 +411,7 @@ This principle is applies for included files. Consider the following example:
 
 In `configuration.yml`, `prop` gets the value `val1`, while in `included.yml`, it gets the value `val2`.
 
-- Legacy ZipConfiguration API:
+=== Legacy ZipConfiguration API users
 ZipConfiguration will also search up the directory tree until it reaches the maximum number of `.properties` files (10) or until it finds a file called `default.properties` when deprecated API is used.
 
 When using multiple `.properties` files, there may be conflicts between values defined for a property. In such cases, the definition "closest" to the configuration file wins. For example, in the following setup:
